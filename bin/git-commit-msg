@@ -7,7 +7,8 @@
 # git commit -m "add git-commit-msg script for AI-generated commit messages"
 #
 # Env:
-#   GIT_COMMIT_MSG_MODEL      model to use (provider/model)
+#   GIT_COMMIT_MSG_MODEL      opencode model to use (provider/model)
+#   GIT_COMMIT_MSG_CLAUDE_MODEL  model for the claude fallback (used when opencode is missing)
 #   GIT_COMMIT_MSG_MAX_BYTES  truncate diff to this many bytes (default 100000)
 #   GIT_COMMIT_MSG_TIMEOUT    give up after this many seconds (default 90)
 
@@ -64,18 +65,33 @@ fi
 
 timeout_secs="${GIT_COMMIT_MSG_TIMEOUT:-90}"
 
-# Deny all tools: the model should only answer, never read files / run commands.
-# Otherwise a tool call can block forever on a permission prompt that is
-# invisible in --format json mode.
-export OPENCODE_CONFIG_CONTENT='{"permission":{"*":"deny"}}'
-
 # Diff goes via stdin (not argv) to avoid "Argument list too long"
-msg=$(build_input \
-    | timeout "$timeout_secs" opencode run "$prompt" "${model_args[@]}" --format json \
-    | jq -rj 'select(.type == "text") | .part.text') || {
-    echo "git-commit-msg: opencode failed or timed out after ${timeout_secs}s" >&2
+if command -v opencode >/dev/null 2>&1; then
+    backend=opencode
+    # Deny all tools: the model should only answer, never read files / run
+    # commands. Otherwise a tool call can block forever on a permission prompt
+    # that is invisible in --format json mode.
+    export OPENCODE_CONFIG_CONTENT='{"permission":{"*":"deny"}}'
+    msg=$(build_input \
+        | timeout "$timeout_secs" opencode run "$prompt" "${model_args[@]}" --format json \
+        | jq -rj 'select(.type == "text") | .part.text') || {
+        echo "git-commit-msg: opencode failed or timed out after ${timeout_secs}s" >&2
+        exit 1
+    }
+elif command -v claude >/dev/null 2>&1; then
+    backend=claude
+    claude_args=(-p "$prompt" --tools "" --no-session-persistence)
+    if [[ -n "${GIT_COMMIT_MSG_CLAUDE_MODEL:-}" ]]; then
+        claude_args+=(--model "$GIT_COMMIT_MSG_CLAUDE_MODEL")
+    fi
+    msg=$(build_input | timeout "$timeout_secs" claude "${claude_args[@]}") || {
+        echo "git-commit-msg: claude failed or timed out after ${timeout_secs}s" >&2
+        exit 1
+    }
+else
+    echo "git-commit-msg: neither opencode nor claude found in PATH" >&2
     exit 1
-}
+fi
 
 if [[ -z "$msg" ]]; then
     echo "git-commit-msg: model returned no text" >&2
