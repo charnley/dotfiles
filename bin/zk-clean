@@ -29,6 +29,9 @@ DETECTION CRITERIA:
     2. Files identical to any template (ignoring date/title placeholders)
     3. Files with only template placeholders unchanged (*** markers, "Untitled")
 
+    Notes in the tasks/ directory are always skipped, since their
+    metadata lives in the frontmatter.
+
 ENVIRONMENT:
     ZK_NOTEBOOK_DIR  Path to zettelkasten directory (required)
 EOF
@@ -130,7 +133,7 @@ find_empty_notes() {
             empty_files+=("$file")
             [[ "$VERBOSE" == true ]] && echo "Template markers only: $file"
         fi
-    done < <(find "$ZK_DIR" -name "*.md" -not -path "*/templates/*" -print0)
+    done < <(find "$ZK_DIR" -name "*.md" -not -path "*/templates/*" -not -path "*/tasks/*" -print0)
 
     printf '%s\n' "${empty_files[@]}"
 }
