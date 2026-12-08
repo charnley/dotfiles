@@ -143,6 +143,34 @@ _gwt_prune() {
     git worktree prune
 }
 
+# gwt-sync  - fetch --prune, then remove worktrees whose remote branch is gone
+#   (dirty worktrees are kept; local branch deleted with -d when safe)
+gwt-sync() {
+    is_in_git_repo || { echo "gwt-sync: not in a git repo" >&2; return 1; }
+    local gone main wt br p b
+    if git remote get-url origin > /dev/null 2>&1; then
+        git fetch origin --prune || return 1
+    fi
+    _gwt_prune gwt
+    main=$(git worktree list --porcelain | awk '/^worktree /{print substr($0, 10); exit}')
+    gone=$(git for-each-ref --format='%(refname:short)%09%(upstream:track)' refs/heads |
+        awk -F'\t' '$2 == "[gone]" {print $1}')
+    [[ -n "$gone" ]] || { echo "gwt-sync: nothing to remove"; return 0; }
+
+    git worktree list --porcelain | awk '
+        /^worktree /{ p = substr($0, 10) }
+        /^branch /{ print p "\t" substr($0, 19) }' |
+    while IFS=$'\t' read -r p b; do
+        [[ "$p" == "$main" ]] && continue
+        b=${b#refs/heads/}
+        printf '%s\n' "$gone" | grep -qxF -- "$b" || continue
+        echo "gwt-sync: remote of '$b' is gone"
+        if gwt-rm "$p" && git -C "$main" branch -d "$b" > /dev/null 2>&1; then
+            echo "gwt-sync: deleted branch $b"
+        fi
+    done
+}
+
 gwt() {
     is_in_git_repo || { echo "gwt: not in a git repo" >&2; return 1; }
     local branch="$1" toplevel main repo dir
@@ -187,7 +215,7 @@ _tm_session_name() {
 }
 
 # Kill the tmux session belonging to a worktree path, unless we are inside it
-_gwtrm_kill_tmux() {
+_gwt_kill_tmux() {
     local session current
     session=$(_tm_session_name "$1")
     [[ -n "$session" ]] || return 0
@@ -195,17 +223,17 @@ _gwtrm_kill_tmux() {
     if [[ -n "$TMUX" ]]; then
         current=$(tmux display-message -p '#S' 2> /dev/null)
         if [[ "$current" == "$session" ]]; then
-            echo "gwtrm: inside tmux session $session, not killing it" >&2
+            echo "gwt-rm: inside tmux session $session, not killing it" >&2
             return 0
         fi
     fi
-    tmux kill-session -t "=$session" && echo "gwtrm: killed tmux session $session"
+    tmux kill-session -t "=$session" && echo "gwt-rm: killed tmux session $session"
 }
 
-# gwtrm [--force] [path]  - remove a worktree (fzf pick if no path), then prune
+# gwt-rm [--force] [path]  - remove a worktree (fzf pick if no path), then prune
 #   also kills the tmux session named after the worktree folder (see ztm)
-gwtrm() {
-    is_in_git_repo || { echo "gwtrm: not in a git repo" >&2; return 1; }
+gwt-rm() {
+    is_in_git_repo || { echo "gwt-rm: not in a git repo" >&2; return 1; }
     local -a flags
     local target="" main branch prev="$PWD"
     for arg in "$@"; do
@@ -218,22 +246,22 @@ gwtrm() {
         local abs
         abs="$(cd "$(dirname "$target")" 2> /dev/null && pwd -P)/$(basename "$target")"
         if git worktree list --porcelain | grep -qxF -e "worktree $abs" -e "worktree $target"; then
-            _gwt_prune gwtrm
-            _gwtrm_kill_tmux "$target"
+            _gwt_prune gwt-rm
+            _gwt_kill_tmux "$target"
             return 0
         fi
-        echo "gwtrm: no such worktree" >&2
+        echo "gwt-rm: no such worktree" >&2
         return 1
     fi
-    _gwt_prune gwtrm
+    _gwt_prune gwt-rm
 
     if [[ -z "$target" ]]; then
         target=$(git worktree list --porcelain | awk '/^worktree /{print substr($0, 10)}' | tail -n +2 |
             fzf-down --prompt 'remove worktree> ' --preview 'git -C {} status -sb') || return 1
     fi
-    target=$(cd "$target" 2> /dev/null && pwd -P) || { echo "gwtrm: no such worktree" >&2; return 1; }
+    target=$(cd "$target" 2> /dev/null && pwd -P) || { echo "gwt-rm: no such worktree" >&2; return 1; }
     if [[ "$target" == "$(cd "$main" && pwd -P)" ]]; then
-        echo "gwtrm: refusing to remove the main worktree" >&2
+        echo "gwt-rm: refusing to remove the main worktree" >&2
         return 1
     fi
     branch=$(git -C "$target" rev-parse --abbrev-ref HEAD 2> /dev/null)
@@ -246,9 +274,9 @@ gwtrm() {
         return 1
     fi
     git -C "$main" worktree prune
-    echo "gwtrm: removed $target"
-    [[ -n "$branch" && "$branch" != "HEAD" ]] && echo "gwtrm: delete branch with: git branch -d $branch"
-    _gwtrm_kill_tmux "$target"
+    echo "gwt-rm: removed $target"
+    [[ -n "$branch" && "$branch" != "HEAD" ]] && echo "gwt-rm: delete branch with: git branch -d $branch"
+    _gwt_kill_tmux "$target"
     return 0
 }
 
