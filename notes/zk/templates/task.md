@@ -6,9 +6,6 @@ priority: 50
 tags: []
 depends: []
 link:
+sessions:
 ---
-
-# {{title}}
-
-{{content}}
 
