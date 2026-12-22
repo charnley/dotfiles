@@ -74,6 +74,13 @@ task = 'zk new --group task --title "$*" "$ZK_NOTEBOOK_DIR/tasks"'
 task-ls = "zk list tasks --quiet --sort created- --format '{{metadata.status}}|{{metadata.priority}}|{{path}}|{{metadata.link}}|{{title}}' | awk -F'|' '$1==\"open\"' | sort -t'|' -k2,2nr | column -t -s'|'"
 task-link = "zk list tasks --quiet --format '{{metadata.link}}|{{title}}' | grep -v '^|' | fzf | cut -d'|' -f1 | xargs xdg-open"
 
+# Scripted note creation (used by the zettelkasten skill). Create the file
+# without opening an editor and print its path. Extra flags are passed to
+# zk new, e.g. `zk new-task --title "Fix it" --date 2026-12-24`.
+new-note = 'zk new --print-path --no-input "$ZK_NOTEBOOK_DIR" "$@"'
+new-meeting = 'zk new --print-path --no-input --group meeting "$ZK_NOTEBOOK_DIR" "$@"'
+new-task = 'zk new --print-path --no-input --group task "$ZK_NOTEBOOK_DIR/tasks" "$@"'
+
 # Find and edit
 last = "zk edit --limit 1 --sort modified- $argv"
 recent = "zk edit --sort created- --created-after 'last 7 days' --interactive --exclude tasks"
