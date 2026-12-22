@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# `choose` with our house style. Single place for picker defaults; extra args
+# are appended, so callers can override (e.g. aereo-choose -p "prompt" -n 5).
+#
+# Matches the rest of the setup:
+#   font          dot/alacritty/alacritty.toml  (Mononoki, size raised, choose renders smaller than a terminal)
+#   colors        dot.osx/bordersrc             (active border 0373bb)
+#   match color   dot/alacritty/alacritty.toml  (normal.yellow ffba7b)
+# choose can't style its window background or text, those follow the system theme.
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+exec choose \
+  -f "Mononoki" \
+  -s 22 \
+  -w 40 \
+  -n 10 \
+  -b 0373bb \
+  -c ffba7b \
+  "$@"

@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Named AeroSpace workspaces.
+#   aereo-work jump           pick an existing workspace and switch to it
+#   aereo-work send           pick an existing workspace and move the focused window there
+#   aereo-work create NAME    switch to (creating) workspace NAME and open a terminal in it
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+# Find the wrapper next to us (cheap), else resolve symlinks (e.g. ~/bin -> dotfiles).
+here=${0%/*}
+[ -x "$here/aereo-choose" ] || here=$(dirname "$(readlink -f "$0")")
+
+pick() {
+  aerospace list-workspaces --all | "$here/aereo-choose" -p "$1"
+}
+
+case "$1" in
+  jump)
+    ws=$(pick "jump to workspace") || exit 0
+    [ -n "$ws" ] && aerospace workspace "$ws"
+    ;;
+  send)
+    ws=$(pick "send window to workspace") || exit 0
+    [ -n "$ws" ] && aerospace move-node-to-workspace "$ws" --focus-follows-window
+    ;;
+  create)
+    [ -n "$2" ] || { echo "usage: aereo-work create NAME" >&2; exit 1; }
+    aerospace workspace "$2" && open -na Alacritty
+    ;;
+  *)
+    echo "usage: aereo-work {jump|send|create NAME}" >&2
+    exit 1
+    ;;
+esac

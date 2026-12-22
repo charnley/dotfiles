@@ -84,6 +84,10 @@ after-startup-command = ['exec-and-forget borders']
     cmd-shift-9 = 'move-node-to-workspace 9'
     cmd-shift-0 = 'move-node-to-workspace 10'
 
+    # Named workspaces (see bin.osx/aereo-work)
+    cmd-j = 'exec-and-forget ~/bin/aereo-work jump'
+    cmd-shift-j = 'exec-and-forget ~/bin/aereo-work send'
+
     # Focus the other monitor (its workspace has no number). Press again to come back.
     cmd-alt-0 = 'focus-monitor --wrap-around next'
 

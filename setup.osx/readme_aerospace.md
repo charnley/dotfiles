@@ -81,6 +81,16 @@ The config at `dot.osx/aerospace.toml` mirrors i3wm keybindings as closely as po
 | <kbd>Cmd</kbd> + <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> | Switch to workspace 1–10 |
 | <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> | Move window to workspace 1–10 |
 
+### Named workspaces
+
+Workspaces can be any string; they're created on first use and vanish when empty. Script: `bin.osx/aereo-work`.
+
+| Key | Action |
+|-----|--------|
+| <kbd>Cmd</kbd> + <kbd>J</kbd> | Jump to a workspace (choose picker) |
+| <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd> | Send focused window to a workspace |
+| `aereo-work create NAME` (CLI) | Create workspace NAME, switch to it, open Alacritty |
+
 ### Monitors
 
 | Key | Action |
