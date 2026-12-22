@@ -46,10 +46,47 @@ The templates leave placeholders (`Untitled`, empty `tags`). Replace all of them
 - Frontmatter `date:` is already set by the template. Don't change it.
 - Tags: YAML flow list, lowercase, hyphenated (`[meeting, checkin, project]`). Prefer existing tags; add a new one only when nothing fits.
 - Titles containing `:`, `#` or quotes must be double-quoted in the frontmatter, with inner quotes escaped.
-- Body style: 
-    - terse `-` bullets, `# Section` headings, `- [ ]` for action items, bare URLs as bullets, pasted text kept verbatim (quote messages with `> `).
-    - Don't pad, summarise or invent content the user didn't give.
-    - Add a `# References` with bullet list at the bottom when needed, e.g. summarizing papers
+- Body: follow the writing style below. `- [ ]` for action items, bare URLs as bullets.
+- Add a `# References` bullet list at the bottom when needed, e.g. when summarizing papers.
+
+### Writing style
+
+Write notes the user can scan in seconds, months later. Less formatting and fewer words is better.
+
+#### Structure
+
+- One idea per note. If the input covers several ideas, write several notes.
+- Title says what the note is about, ideally as a claim or a specific topic. Avoid "Notes on X".
+- Conclusion first, then supporting details, like the opening of a Wikipedia article.
+- Short body: terse `-` bullets, short sentences, usually 3-10 bullets.
+- Don't pad, summarise or invent content the user didn't give. Keep the user's own wording.
+
+#### Formatting
+
+- Never use bold (`**`) or emoji. Use a single `*` only for rare emphasis.
+- Group related points with nested `-` lists (one level deep) or `####` sub headings.
+- Use `# Section` headings only when the note has distinct parts.
+- In paragraphs, write one sentence per line. Add a line break after each sentence-ending `.`, with no blank line between sentences.
+
+#### Quotes, tables and links
+
+- Use `> ` for pasted messages and quotes from papers or articles, with a bullet above naming the source:
+    - Quote verbatim, never paraphrase inside a quote.
+- Use a small table for key numbers, e.g. the main metrics of a paper (method, metric, value):
+    - A few rows and columns. Everything else stays as bullets.
+- Link another note only when it adds something, and say why in a few words:
+    - Don't link every mention. Use `[Title](filename.md)` links.
+- Tags are for categories, 1-3 per note.
+
+### Index notes
+
+An index note is a list of other notes on one topic, like a Wikipedia category or "list of" page.
+Make one only when the user asks, or when they have several notes on a topic and want an overview.
+
+- One or two sentences saying what the topic is, then a bullet list of links, each with a short description.
+- Group long lists under `# Section` headings.
+- No content that belongs in the linked notes. Link to them instead of repeating them.
+- Tag it with `index` plus the topic tag.
 
 ### Note
 
