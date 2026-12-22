@@ -32,7 +32,12 @@ BIN_DEB_TARGETS     := $(patsubst bin.deb/%,$(HOME)/bin/%,$(BIN_DEB_FILES))
 BIN_DEB_X_TARGETS   := $(patsubst bin.deb.x/%,$(HOME)/bin/%,$(BIN_DEB_X_FILES))
 BIN_HPC_TARGETS     := $(patsubst bin.hpc/%,$(HOME)/bin/%,$(BIN_HPC_FILES))
 
-.PHONY: all bin dotfiles
+# Agent skills: one symlink per skill dir. ~/.agents/skills is read by pi,
+# opencode and codex; Claude Code only reads ~/.claude/skills.
+SKILL_NAMES         := $(notdir $(patsubst %/,%,$(dir $(wildcard skills/*/SKILL.md))))
+SKILL_DIRS          := $(HOME)/.agents/skills $(HOME)/.claude/skills
+
+.PHONY: all bin dotfiles skills
 
 all: dotfiles bin
 
@@ -102,6 +107,16 @@ $(HOME)/bin/%: bin.deb.x/%
 
 $(HOME)/bin/%: bin.hpc/%
 	ln -s $(CURDIR)/bin.hpc/$* $@
+
+#
+# Agent skills
+#
+
+skills:
+	for d in $(SKILL_DIRS); do \
+		mkdir -p $$d; \
+		for s in $(SKILL_NAMES); do ln -sfn $(CURDIR)/skills/$$s $$d/$$s; done; \
+	done
 
 #
 # Dotfiles

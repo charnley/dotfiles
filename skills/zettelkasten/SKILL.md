@@ -1,5 +1,5 @@
 ---
-name: "zettelkasten notes"
+name: zettelkasten
 description: "Write into the user's zk notebook (a git repo at $ZK_NOTEBOOK_DIR): plain notes, meeting notes and tasks, and update existing tasks (status, priority, due, links). Use when asked to write or save a note, write up or take meeting notes, or add, update, close or list tasks in the notes. Commits each change with a \"Agent:\" message; no pull/push."
 ---
 
