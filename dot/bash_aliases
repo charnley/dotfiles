@@ -316,6 +316,7 @@ alias ze='vi $(git diff --name-only)'
 alias tm='tmux'
 alias tma='tmux_attach'
 alias tml='tmux ls'
+# TODO Add fzf to finding sessions, support multi delete
 alias tmk='tmux kill-session -t'
 alias tmg='tmux new -s $(basename $(pwd))'
 
